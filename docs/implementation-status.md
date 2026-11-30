@@ -28,19 +28,21 @@ Cập nhật: 30/11/2026
 ## Dữ liệu chưa được nạp vào bảng nghiệp vụ
 
 - Các bảng `students`, `classes`, `teachers`, `teaching_schedules`, `training_programs` hiện chưa có dữ liệu nghiệp vụ.
-- File học sinh mẫu 112 người có tên đơn vị nguồn khác tên trường đang cấu hình; cần xác nhận nguồn trước khi nhập.
-- File thời khóa biểu mẫu có 173 dòng lịch, nhưng có dòng giáo viên chưa nhận diện và nhiều dòng thiếu thông tin tiết/giờ; chưa đủ điều kiện phát hành lịch vận hành tự động.
-- Chưa xác minh được mẫu Excel chính thức cuối cùng của hồ sơ giáo viên và chương trình đào tạo trong lần cập nhật này.
+- Chủ trường đã xác nhận file học sinh mẫu 112 người và file thời khóa biểu mẫu 173 dòng là nguồn chính thức, được phép nhập. Khác biệt tên đơn vị ghi trong file học sinh không phải lý do chặn nhập.
+- File thời khóa biểu: nhập giữ nguyên toàn bộ 173 dòng; giáo viên chưa nhận diện và ô thiếu tiết/giờ phải được đánh dấu rà soát, không tự suy đoán. TKB vẫn là kế hoạch, không phải giờ giảng thực tế đã xác nhận.
+- File học sinh: nhập dữ liệu hiện có, giữ nguyên thông tin lớp và mã học sinh; trường thiếu dữ liệu để trống, kiểm tra trùng mã và lớp trước khi ghi chính thức.
+- Các file Excel gốc cần được tải lại vào phiên làm việc để thực hiện ánh xạ, nhập và kiểm tra thực tế. Chưa ghi nhận đã nhập vào bảng nghiệp vụ. 
 
 ## Việc còn lại trước nghiệm thu vận hành
 
-1. Cung cấp/xác nhận đúng ba mẫu Excel chính thức (giáo viên, TKB, chương trình đào tạo) và hoàn thiện ánh xạ cột, khóa ngoại, kiểm tra trùng, duyệt và nhập dữ liệu.
-2. Bổ sung giờ chuẩn giáo viên từ văn bản/file có thẩm quyền; không dùng giá trị mặc định.
-3. Hoàn thiện quy trình tạo/duyệt `teaching_records` từ TKB và kiểm thử đối chiếu giờ kế hoạch – giờ xác nhận.
-4. Kiểm thử đăng nhập, RLS, CRUD, nhập/xuất Excel và AI theo từng vai trò trên dữ liệu đã được trường xác nhận.
-5. Bật Leaked Password Protection tại Supabase Auth → Security and Protection. Security Advisor hiện còn cảnh báo này.
-6. Kiểm thử xuất PDF và bổ sung DOCX nếu yêu cầu nghiệp vụ bắt buộc.
-7. Kiểm tra deployment production sau các commit mới. Trạng thái Vercel mới nhất chưa xác minh được qua công cụ quản trị trong lần cập nhật này; không đánh dấu READY nếu chưa có xác nhận.
-8. Xác định yêu cầu chuyên cần nếu nhà trường muốn báo cáo tỷ lệ chuyên cần; hiện chưa có bảng chuyên cần riêng.
+1. Thực hiện nhập chính thức hai file đã được chủ trường xác nhận (112 học sinh và 173 dòng TKB); giữ lại các ô thiếu/không nhận diện để rà soát, không loại bỏ hay tự điền.
+2. Cung cấp/xác nhận mẫu Excel chính thức của giáo viên và chương trình đào tạo; hoàn thiện ánh xạ cột, khóa ngoại, kiểm tra trùng, duyệt và nhập dữ liệu.
+3. Bổ sung giờ chuẩn giáo viên từ văn bản/file có thẩm quyền; không dùng giá trị mặc định.
+4. Hoàn thiện quy trình tạo/duyệt `teaching_records` từ TKB và kiểm thử đối chiếu giờ kế hoạch – giờ xác nhận.
+5. Kiểm thử đăng nhập, RLS, CRUD, nhập/xuất Excel và AI theo từng vai trò trên dữ liệu đã được trường xác nhận.
+6. Bật Leaked Password Protection tại Supabase Auth → Security and Protection. Security Advisor hiện còn cảnh báo này.
+7. Kiểm thử xuất PDF và bổ sung DOCX nếu yêu cầu nghiệp vụ bắt buộc.
+8. Kiểm tra deployment production sau các commit mới. Trạng thái Vercel mới nhất chưa xác minh được qua công cụ quản trị trong lần cập nhật này; không đánh dấu READY nếu chưa có xác nhận.
+9. Xác định yêu cầu chuyên cần nếu nhà trường muốn báo cáo tỷ lệ chuyên cần; hiện chưa có bảng chuyên cần riêng.
 
 Không nhập dữ liệu giả và không đánh dấu các hạng mục trên là hoàn tất khi chưa kiểm thử thực tế.
