@@ -5,11 +5,11 @@ insert into public.user_roles(user_id,role_id,assigned_by)
 select p.id,r.id,p.id
 from public.profiles p
 join public.roles r on r.code='super_admin'
-where lower(p.email)=lower('admin@example.edu.vn')
+where lower(p.email)=lower('Don.vthanh@gmail.com')
 on conflict(user_id,role_id) do nothing;
 -- Kiểm tra kết quả:
 select p.email,r.code,r.name
 from public.user_roles ur
 join public.profiles p on p.id=ur.user_id
 join public.roles r on r.id=ur.role_id
-where lower(p.email)=lower('admin@example.edu.vn');
+where lower(p.email)=lower('Don.vthanh@gmail.com');
