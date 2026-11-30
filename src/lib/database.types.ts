@@ -535,6 +535,86 @@ export type Database = {
           },
         ]
       }
+      data_import_batches: {
+        Row: {
+          created_at: string
+          file_name: string
+          id: string
+          imported_count: number
+          notes: string | null
+          row_count: number
+          sheet_name: string | null
+          status: string
+          target_table: string
+          uploaded_by: string
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          id?: string
+          imported_count?: number
+          notes?: string | null
+          row_count?: number
+          sheet_name?: string | null
+          status?: string
+          target_table: string
+          uploaded_by: string
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          id?: string
+          imported_count?: number
+          notes?: string | null
+          row_count?: number
+          sheet_name?: string | null
+          status?: string
+          target_table?: string
+          uploaded_by?: string
+        }
+        Relationships: []
+      }
+      data_import_rows: {
+        Row: {
+          batch_id: string
+          created_at: string
+          id: string
+          normalized_data: Json | null
+          raw_data: Json
+          row_number: number
+          status: string
+          validation_errors: Json
+        }
+        Insert: {
+          batch_id: string
+          created_at?: string
+          id?: string
+          normalized_data?: Json | null
+          raw_data: Json
+          row_number: number
+          status?: string
+          validation_errors?: Json
+        }
+        Update: {
+          batch_id?: string
+          created_at?: string
+          id?: string
+          normalized_data?: Json | null
+          raw_data?: Json
+          row_number?: number
+          status?: string
+          validation_errors?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "data_import_rows_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "data_import_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       departments: {
         Row: {
           code: string
