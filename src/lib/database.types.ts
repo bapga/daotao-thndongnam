@@ -1532,6 +1532,58 @@ export type Database = {
         }
         Relationships: []
       }
+      student_subject_results: {
+        Row: {
+          class_id: string | null
+          final_exam_score: number | null
+          final_subject_score: number | null
+          ktdk_count: number | null
+          ktdk_total: number | null
+          kttx_count: number | null
+          kttx_total: number | null
+          module_id: string | null
+          student_id: string | null
+          subject_id: string | null
+          test_average: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessments_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "class_training_progress"
+            referencedColumns: ["class_id"]
+          },
+          {
+            foreignKeyName: "assessments_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessments_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessments_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_grades_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       [_ in never]: never
