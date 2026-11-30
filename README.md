@@ -1,1 +1,43 @@
-# Hệ thống quản lý và điều hành Phòng Đào tạo\n\nTrường: Trung học nghề Đông Nam Nghệ An. Đơn vị sử dụng: Phòng Đào tạo. Tên ứng dụng: Hệ thống quản lý và điều hành Phòng Đào tạo.\n\nReact 19, Vite, TypeScript, Tailwind CSS v4, Supabase Auth/PostgreSQL/Storage/Edge Functions và Vercel.\n\n## Chạy cục bộ\n```bash\ncp .env.example .env.local\nnpm install\nnpm run dev\n```\n\nBiến môi trường: VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY. Không đưa service role key hoặc API secret vào frontend.\n\nBuild: npm run build; output: dist. Project Supabase ap-southeast-1.\n\nKhông sử dụng dữ liệu mẫu. Các quy tắc điểm/xếp loại phải được cấu hình theo quy chế chính thức của trường.
+# Hệ thống quản lý và điều hành Phòng Đào tạo
+
+**Đơn vị:** Trung học nghề Đông Nam Nghệ An  
+**Ứng dụng:** Hệ thống quản lý và điều hành Phòng Đào tạo  
+**Mã dự án:** `daotao-thndongnam`
+
+**Website:** https://dtthndnna.vercel.app  
+**GitHub:** https://github.com/bapga/daotao-thndongnam
+
+React 19 + Vite + TypeScript + Tailwind CSS v4, Supabase Auth/PostgreSQL/Storage/Edge Functions và Vercel.
+
+## Chạy ứng dụng
+
+```bash
+cp .env.example .env.local
+# Điền VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY
+npm install
+npm run dev
+```
+
+## Biến môi trường
+
+- `VITE_SUPABASE_URL`: URL Supabase project.
+- `VITE_SUPABASE_PUBLISHABLE_KEY`: publishable key dành cho client. Không đưa service role key vào frontend.
+
+## Triển khai
+
+- Framework: Vite
+- Build: `npm run build`
+- Output: `dist`
+- Supabase region: `ap-southeast-1` (Singapore)
+- Vercel domain: `dtthndnna.vercel.app`
+
+## Bảo mật
+
+- Không commit `.env`, API key hoặc service role key.
+- Phân quyền được kiểm tra ở PostgreSQL RLS.
+- Trợ lý chỉ truy vấn dữ liệu, không tự sửa/xóa dữ liệu nghiệp vụ.
+- Không sử dụng số liệu mẫu để báo cáo.
+
+## Trạng thái
+
+Frontend đã build và deploy production. Cần bootstrap tài khoản quản trị, nạp dữ liệu chuẩn, cấu hình quy chế điểm và kiểm thử end-to-end trước khi đưa vào vận hành chính thức. Xem `docs/implementation-status.md` và `docs/bootstrap-admin.sql`.
