@@ -3,7 +3,7 @@ import { Activity, BookOpen, CalendarDays, CheckCircle2, ClipboardList, Clock3, 
 import { supabase } from '../lib/supabase';
 
 type Tab = 'hours' | 'progress' | 'assignments' | 'curriculum';
-const mondayOf = (d: Date) => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - (x.getDay()+6)%7); return x.toISOString().slice(0,10); };
+const mondayOf = (d: Date) => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - (x.getDay()+6)%7); return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-'); };
 const fmt = (v: unknown) => v == null ? '—' : Number(v).toLocaleString('vi-VN',{maximumFractionDigits:2});
 const pct = (v: unknown) => v == null ? 'Chưa có định mức' : fmt(v)+'%';
 
