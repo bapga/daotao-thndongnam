@@ -31,6 +31,10 @@ npm run dev
 - Supabase region: `ap-southeast-1` (Singapore)
 - Vercel domain: `dtthndnna.vercel.app`
 
+## Phân hệ Theo dõi giờ giảng
+
+Quy tắc ba nguồn Excel và bốn báo cáo tự động được mô tả tại [docs/teaching-center-operations.md](docs/teaching-center-operations.md). Trạng thái nghiệm thu và các điểm còn lại tại [docs/implementation-status.md](docs/implementation-status.md).
+
 ## Bảo mật
 
 - Không commit `.env`, API key hoặc service role key.
