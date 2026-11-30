@@ -1,7 +1,20 @@
-# Trạng thái
+# Trạng thái triển khai
 
-Đã tạo frontend React/Vite/TypeScript, đăng nhập Supabase, dashboard từ dữ liệu thật, CRUD cơ bản cho học sinh/lớp/giáo viên/lịch/giờ giảng/điểm/chương trình, nhập/xuất Excel, báo cáo Excel, màn hình tiến độ và trợ lý điều phối.
+## Đã triển khai
+- Repository GitHub Public: https://github.com/bapga/daotao-thndongnam (nhánh main).
+- Project Supabase hoạt động tại ap-southeast-1; schema nghiệp vụ, RLS, lịch sử điểm/học sinh, ràng buộc chống trùng lịch, view tiến độ, bucket private và Edge Function ai-coordinator đã được áp dụng.
+- Security Advisor: không có cảnh báo. Performance Advisor không còn cảnh báo thiếu chỉ mục khóa ngoại; chỉ còn ghi nhận các index mới chưa được sử dụng (bình thường ở database mới).
+- Edge Function ai-coordinator yêu cầu JWT và chỉ đọc, hỗ trợ một số truy vấn thống kê có kiểm soát.
+- Frontend React/Vite/TypeScript đã build thành công và production deployment Vercel ở trạng thái READY.
+- Domain production đã gắn: https://dtthndnna.vercel.app.
+- Build log npm audit: 0 vulnerabilities sau khi cập nhật SheetJS từ CDN bản đã vá và nâng Vite/Supabase SDK.
 
-Supabase đã có schema nghiệp vụ, RLS, lịch sử điểm/học sinh, chống trùng lịch, view tiến độ, bucket tài liệu và Edge Function ai-coordinator (JWT, read-only query routing).
+## Cần hoàn tất trước vận hành nghiệp vụ
+- Tạo tài khoản Auth quản trị đầu tiên và gán role super_admin bằng SQL Editor; xem docs/bootstrap-admin.sql. Chưa có email/tài khoản chính thức nên không tự tạo tài khoản hay đặt mật khẩu.
+- Nhập danh mục chuẩn, hồ sơ giáo viên, học sinh, lớp, thời khóa biểu và khung chương trình thật.
+- Cấu hình quy chế chấm điểm/xếp loại và quy định tiến độ do trường ban hành.
+- Kiểm thử end-to-end theo từng vai trò trên dữ liệu thực; hiện chưa có tài khoản kiểm thử để xác minh luồng đăng nhập/CRUD.
+- Trợ lý hiện là bộ định tuyến truy vấn nghiệp vụ có kiểm soát; hội thoại LLM tổng quát/Claude chưa được bật vì chưa có API key được cấp và cấu hình.
+- GitHub đã được dùng làm nguồn cho deployment thủ công; kết nối Git tự động của project Vercel hiện chưa liên kết. Cần bật Git Integration trong Vercel để tự động build sau mỗi push.
 
-Còn phải hoàn tất trước vận hành: cấp role tài khoản quản trị đầu tiên; nhập danh mục/dữ liệu thật; cấu hình quy chế tính điểm; kiểm thử theo vai trò và end-to-end; AI LLM tổng quát cần API key được quản trị viên cấu hình an toàn; kiểm tra build và triển khai production.
+Không nhập dữ liệu giả và không đánh dấu các hạng mục trên là hoàn tất khi chưa kiểm thử thực tế.
