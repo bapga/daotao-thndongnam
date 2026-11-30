@@ -23,7 +23,52 @@ Deno.serve(async req=>{
  const url=Deno.env.get('SUPABASE_URL'),key=Deno.env.get('SUPABASE_ANON_KEY');if(!url||!key)return reply({error:'Thiếu cấu hình Supabase.'},500);
  const db=createClient(url,key,{global:{headers:{Authorization:auth}},auth:{persistSession:false}});
  const {data:userData,error:userErr}=await db.auth.getUser();if(userErr||!userData.user)return reply({error:'Phiên đăng nhập không hợp lệ.'},401);
- let question='';try{question=String((await req.json()).question??'').trim()}catch{return reply({error:'Nội dung không hợp lệ.'},400)}
+ let body:any;try{body=await req.json()}catch{return reply({error:'Nội dung không hợp lệ.'},400)}
+ if(body?.mode==='teaching_dashboard'){
+  const weekStart=typeof body.week_start==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(body.week_start)?body.week_start:(()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toISOString().slice(0,10)})();
+  try{
+   const [w,p,a,c]=await Promise.all([
+    db.from('v_teacher_weekly_workload').select('standard_hours_per_week,verified_hours,planned_hours').eq('week_start',weekStart),
+    db.from('v_class_module_progress').select('required_hours,scheduled_hours,completed_hours,completion_percent'),
+    db.from('v_teaching_assignments').select('teacher_id,class_id,subject_id,module_id'),
+    db.from('v_training_program_details').select('program_item_id')
+   ]);
+   for(const x of [w,p,a,c])if(x.error)throw x.error;
+   const workload=w.data??[],progress=p.data??[];
+   const normRows=workload.filter((x:any)=>x.standard_hours_per_week!==null&&Number(x.standard_hours_per_week)>0);
+   const facts={
+    week_start:weekStart,
+    teacher_count:workload.length,
+    teachers_with_declared_norm:normRows.length,
+    teachers_at_or_above_norm:normRows.filter((x:any)=>Number(x.verified_hours||0)>=Number(x.standard_hours_per_week)).length,
+    teachers_over_norm:normRows.filter((x:any)=>Number(x.verified_hours||0)>Number(x.standard_hours_per_week)).length,
+    planned_hours_total:workload.reduce((n:number,x:any)=>n+Number(x.planned_hours||0),0),
+    verified_hours_total:workload.reduce((n:number,x:any)=>n+Number(x.verified_hours||0),0),
+    curriculum_item_count:progress.length,
+    curriculum_items_complete:progress.filter((x:any)=>Number(x.completion_percent)>=100).length,
+    curriculum_items_without_verified_hours:progress.filter((x:any)=>Number(x.completed_hours||0)===0).length,
+    curriculum_items_over_required_hours:progress.filter((x:any)=>Number(x.completion_percent)>100).length,
+    assignment_group_count:(a.data??[]).length,
+    program_item_count:(c.data??[]).length
+   };
+   let aiInsight='Tuần này có '+facts.teacher_count+' giáo viên có dữ liệu giờ giảng; đã xác nhận '+facts.verified_hours_total+' giờ trên '+facts.planned_hours_total+' giờ kế hoạch. Có '+facts.teachers_over_norm+' giáo viên vượt định mức đã khai báo; '+facts.curriculum_items_without_verified_hours+' dòng môn/mô-đun chưa có giờ được xác nhận. Cần đối chiếu dữ liệu nguồn và lịch xác nhận.';
+   let aiModel:string|null=null;
+   const geminiKey=Deno.env.get('GEMINI_API_KEY');
+   if(geminiKey){
+    try{
+     const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':geminiKey},
+      signal:AbortSignal.timeout(8000),
+      body:JSON.stringify({systemInstruction:{parts:[{text:'Bạn là trợ lý phân tích cho Phòng Đào tạo. Chỉ phân tích các chỉ số tổng hợp ẩn danh. Không được yêu cầu hay suy đoán danh tính cá nhân. Không bịa số liệu, không kết luận chậm tiến độ nếu không có mốc thời gian kế hoạch. Đưa ra tối đa 3 câu nhận xét và hành động kiểm tra cụ thể.'}]},contents:[{role:'user',parts:[{text:'Phân tích các số liệu tổng hợp sau, chỉ dựa trên JSON: '+JSON.stringify(facts)}]}],generationConfig:{temperature:0.2,maxOutputTokens:220}})
+     });
+     if(response.ok){const payload=await response.json();const summary=(payload.candidates?.[0]?.content?.parts||[]).map((x:any)=>x.text||'').join(' ').trim();if(summary&&summary.length<=900){aiInsight=summary;aiModel='gemini-3.8-flash';}}
+    }catch(_error){/* Keep deterministic summary if Gemini is unavailable or quota-limited. */}
+   }
+   await db.from('ai_audit_logs').insert({user_id:userData.user.id,agent_code:'teaching_dashboard',action:'read_aggregate',data_scope:{scope:'anonymized_teaching_metrics',week_start:weekStart},outcome:'success'});
+   return reply({facts,ai_insight:aiInsight,ai_model:aiModel,read_only:true});
+  }catch(err){const message=err instanceof Error?err.message:'Không thể tổng hợp dữ liệu';return reply({error:message,ai_insight:'Không thể tải nhận xét; vui lòng kiểm tra quyền truy cập và dữ liệu nguồn.'},200);}
+ }
+ const question=String(body?.question??'').trim();
  if(!question||question.length>1200)return reply({error:'Yêu cầu phải có nội dung, tối đa 1.200 ký tự.'},400);
  const q=question.toLocaleLowerCase('vi');let agent='coordinator',answer='',evidence:unknown={};
  try{
@@ -69,7 +114,7 @@ Deno.serve(async req=>{
     if(response.ok){
      const payload=await response.json();
      const summary=(payload.candidates?.[0]?.content?.parts||[]).map((p:any)=>p.text||'').join(' ').trim();
-     if(summary&&summary.length<=700){answer+='\\n\\nNhận xét AI: '+summary;aiModel='gemini-3.8-flash';}
+     if(summary&&summary.length<=700){answer+='\n\nNhận xét AI: '+summary;aiModel='gemini-3.8-flash';}
     }
    }catch(_error){/* deterministic Supabase answer remains available if Gemini is unavailable */}
   }
