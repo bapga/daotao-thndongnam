@@ -294,6 +294,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "assessments_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "v_class_module_progress"
+            referencedColumns: ["class_id"]
+          },
+          {
             foreignKeyName: "assessments_module_id_fkey"
             columns: ["module_id"]
             isOneToOne: false
@@ -384,6 +391,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "class_teacher_assignments_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "v_class_module_progress"
+            referencedColumns: ["class_id"]
+          },
+          {
             foreignKeyName: "class_teacher_assignments_subject_id_fkey"
             columns: ["subject_id"]
             isOneToOne: false
@@ -396,6 +410,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "teachers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_teacher_assignments_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "v_teacher_weekly_workload"
+            referencedColumns: ["teacher_id"]
           },
         ]
       }
@@ -457,6 +478,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "teachers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "classes_homeroom_teacher_id_fkey"
+            columns: ["homeroom_teacher_id"]
+            isOneToOne: false
+            referencedRelation: "v_teacher_weekly_workload"
+            referencedColumns: ["teacher_id"]
           },
           {
             foreignKeyName: "classes_occupation_id_fkey"
@@ -806,6 +834,13 @@ export type Database = {
             referencedRelation: "teachers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "profiles_teacher_fk"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "v_teacher_weekly_workload"
+            referencedColumns: ["teacher_id"]
+          },
         ]
       }
       report_history: {
@@ -984,6 +1019,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "student_class_history_from_class_id_fkey"
+            columns: ["from_class_id"]
+            isOneToOne: false
+            referencedRelation: "v_class_module_progress"
+            referencedColumns: ["class_id"]
+          },
+          {
             foreignKeyName: "student_class_history_student_id_fkey"
             columns: ["student_id"]
             isOneToOne: false
@@ -1003,6 +1045,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "classes"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_class_history_to_class_id_fkey"
+            columns: ["to_class_id"]
+            isOneToOne: false
+            referencedRelation: "v_class_module_progress"
+            referencedColumns: ["class_id"]
           },
         ]
       }
@@ -1174,6 +1223,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "students_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "v_class_module_progress"
+            referencedColumns: ["class_id"]
+          },
+          {
             foreignKeyName: "students_course_id_fkey"
             columns: ["course_id"]
             isOneToOne: false
@@ -1215,31 +1271,40 @@ export type Database = {
       }
       teachers: {
         Row: {
+          created_at: string
           department_id: string | null
           email: string | null
           employment_status: string | null
           full_name: string
           id: string
           phone: string | null
+          standard_hours_per_week: number | null
           teacher_code: string
+          updated_at: string
         }
         Insert: {
+          created_at?: string
           department_id?: string | null
           email?: string | null
           employment_status?: string | null
           full_name: string
           id?: string
           phone?: string | null
+          standard_hours_per_week?: number | null
           teacher_code: string
+          updated_at?: string
         }
         Update: {
+          created_at?: string
           department_id?: string | null
           email?: string | null
           employment_status?: string | null
           full_name?: string
           id?: string
           phone?: string | null
+          standard_hours_per_week?: number | null
           teacher_code?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -1313,6 +1378,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "teaching_records_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "v_class_module_progress"
+            referencedColumns: ["class_id"]
+          },
+          {
             foreignKeyName: "teaching_records_module_id_fkey"
             columns: ["module_id"]
             isOneToOne: false
@@ -1339,6 +1411,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "teachers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teaching_records_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "v_teacher_weekly_workload"
+            referencedColumns: ["teacher_id"]
           },
           {
             foreignKeyName: "teaching_records_verified_by_fkey"
@@ -1408,6 +1487,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "teaching_schedules_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "v_class_module_progress"
+            referencedColumns: ["class_id"]
+          },
+          {
             foreignKeyName: "teaching_schedules_classroom_id_fkey"
             columns: ["classroom_id"]
             isOneToOne: false
@@ -1441,6 +1527,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "teachers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teaching_schedules_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "v_teacher_weekly_workload"
+            referencedColumns: ["teacher_id"]
           },
         ]
       }
@@ -1499,6 +1592,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "training_programs"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_program_items_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "v_class_module_progress"
+            referencedColumns: ["program_id"]
+          },
+          {
+            foreignKeyName: "training_program_items_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "v_training_program_details"
+            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "training_program_items_subject_id_fkey"
@@ -1642,6 +1749,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "assessments_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "v_class_module_progress"
+            referencedColumns: ["class_id"]
+          },
+          {
             foreignKeyName: "assessments_module_id_fkey"
             columns: ["module_id"]
             isOneToOne: false
@@ -1660,6 +1774,191 @@ export type Database = {
             columns: ["student_id"]
             isOneToOne: false
             referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_class_module_progress: {
+        Row: {
+          class_code: string | null
+          class_id: string | null
+          class_name: string | null
+          completed_hours: number | null
+          completion_percent: number | null
+          item_name: string | null
+          module_id: string | null
+          module_name: string | null
+          program_id: string | null
+          program_item_id: string | null
+          program_name: string | null
+          remaining_hours: number | null
+          required_hours: number | null
+          scheduled_hours: number | null
+          sequence_no: number | null
+          subject_id: string | null
+          subject_name: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_program_items_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_program_items_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_teacher_weekly_workload: {
+        Row: {
+          department_id: string | null
+          full_name: string | null
+          norm_completion_percent: number | null
+          norm_variance_hours: number | null
+          planned_hours: number | null
+          scheduled_sessions: number | null
+          standard_hours_per_week: number | null
+          teacher_code: string | null
+          teacher_id: string | null
+          verified_hours: number | null
+          verified_records: number | null
+          week_start: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teachers_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_teaching_assignments: {
+        Row: {
+          class_code: string | null
+          class_id: string | null
+          class_name: string | null
+          first_scheduled_date: string | null
+          last_scheduled_date: string | null
+          module_code: string | null
+          module_id: string | null
+          module_name: string | null
+          planned_hours: number | null
+          scheduled_sessions: number | null
+          subject_code: string | null
+          subject_id: string | null
+          subject_name: string | null
+          teacher_code: string | null
+          teacher_id: string | null
+          teacher_name: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teaching_schedules_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "class_training_progress"
+            referencedColumns: ["class_id"]
+          },
+          {
+            foreignKeyName: "teaching_schedules_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teaching_schedules_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "v_class_module_progress"
+            referencedColumns: ["class_id"]
+          },
+          {
+            foreignKeyName: "teaching_schedules_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teaching_schedules_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teaching_schedules_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "teachers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teaching_schedules_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "v_teacher_weekly_workload"
+            referencedColumns: ["teacher_id"]
+          },
+        ]
+      }
+      v_training_program_details: {
+        Row: {
+          course_id: string | null
+          is_active: boolean | null
+          item_name: string | null
+          module_code: string | null
+          module_id: string | null
+          module_name: string | null
+          occupation_id: string | null
+          practice_hours: number | null
+          program_id: string | null
+          program_item_id: string | null
+          program_name: string | null
+          sequence_no: number | null
+          subject_code: string | null
+          subject_id: string | null
+          subject_name: string | null
+          theory_hours: number | null
+          total_hours: number | null
+          version: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_program_items_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_program_items_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_programs_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_programs_occupation_id_fkey"
+            columns: ["occupation_id"]
+            isOneToOne: false
+            referencedRelation: "occupations"
             referencedColumns: ["id"]
           },
         ]
