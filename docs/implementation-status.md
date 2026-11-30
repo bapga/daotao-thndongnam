@@ -1,21 +1,46 @@
 # Trạng thái triển khai
 
-## Đã triển khai
-- Repository GitHub Public: https://github.com/bapga/daotao-thndongnam (nhánh main).
-- Project Supabase hoạt động tại ap-southeast-1; schema nghiệp vụ, RLS, lịch sử điểm/học sinh, ràng buộc chống trùng lịch, view tiến độ, bucket private và Edge Function ai-coordinator đã được áp dụng.
-- Security Advisor: không có cảnh báo. Performance Advisor không còn cảnh báo thiếu chỉ mục khóa ngoại; chỉ còn ghi nhận các index mới chưa được sử dụng (bình thường ở database mới).
-- Edge Function ai-coordinator yêu cầu JWT và chỉ đọc, hỗ trợ một số truy vấn thống kê có kiểm soát.
-- Frontend React 19/Vite/TypeScript/Tailwind CSS v4/React Router đã build thành công; production deployment `dpl_3JgW9kcTtBLrr1Eg3p2SFddyBkb8` ở trạng thái READY từ commit `ee27cd8`.
-- Domain production đã gắn: https://dtthndnna.vercel.app.
-- Build log npm audit: 0 vulnerabilities sau khi cập nhật SheetJS từ CDN bản đã vá và nâng Vite/Supabase SDK.
+Cập nhật: 30/11/2026
 
-## Cần hoàn tất trước vận hành nghiệp vụ
-- Tạo tài khoản Auth quản trị đầu tiên và gán role super_admin bằng SQL Editor; xem docs/bootstrap-admin.sql. Chưa có email/tài khoản chính thức nên không tự tạo tài khoản hay đặt mật khẩu.
-- Nhập danh mục chuẩn, hồ sơ giáo viên, học sinh, lớp, thời khóa biểu và khung chương trình thật.
-- Cấu hình quy chế chấm điểm/xếp loại và quy định tiến độ do trường ban hành.
-- Kiểm thử end-to-end theo từng vai trò trên dữ liệu thực; hiện chưa có tài khoản kiểm thử để xác minh luồng đăng nhập/CRUD.
-- Trợ lý hiện là bộ định tuyến truy vấn nghiệp vụ có kiểm soát; hội thoại LLM tổng quát/Claude chưa được bật vì chưa có API key được cấp và cấu hình.
-- GitHub đã được dùng làm nguồn cho deployment thủ công; kết nối Git tự động của project Vercel hiện chưa liên kết. Cần bật Git Integration trong Vercel để tự động build sau mỗi push. Deployment hiện tại đã được kích hoạt từ GitHub source nhưng project chưa có auto-deploy integration.
+## Đã triển khai và xác minh trên Supabase
+
+- Project `ethtunwqhpcxrwkpvnbe`, region `ap-southeast-1`.
+- 34 bảng nghiệp vụ/hệ thống; toàn bộ 34 bảng bật RLS.
+- Các bảng chính gồm học sinh, lớp, giáo viên, TKB, giờ giảng, chương trình, môn/mô-đun, đánh giá và điểm; có lịch sử và bảng staging nhập Excel.
+- Đã áp dụng 9 migration, mới nhất `teaching_reports_and_teacher_norms`.
+- Đã bổ sung `teachers.standard_hours_per_week` (nullable; không tự suy đoán định mức), created_at/updated_at và trigger cập nhật.
+- Đã tạo 4 view báo cáo: `v_teacher_weekly_workload`, `v_teaching_assignments`, `v_training_program_details`, `v_class_module_progress`. Các view dùng `security_invoker=true` và được cấp SELECT cho authenticated.
+- Đã tối ưu hai policy RLS trên vùng staging nhập Excel bằng `(select auth.uid())`.
+- Các view đã được truy vấn kiểm tra thành công; hiện không có dữ liệu nghiệp vụ nên trả về 0 dòng.
+- Đã sinh lại `src/lib/database.types.ts` từ schema hiện hành.
+
+## Ứng dụng và AI
+
+- Repository Public: https://github.com/bapga/daotao-thndongnam, nhánh `main`.
+- Domain đã cấu hình: https://dtthndnna.vercel.app.
+- Frontend React 19/Vite/TypeScript/Tailwind; trang Theo dõi giờ giảng đã được chuyển thành dashboard chuyên đề gồm 3 nguồn đầu vào và 4 tab báo cáo.
+- Ba nguồn Excel của phân hệ giờ giảng: hồ sơ giáo viên, thời khóa biểu, chương trình đào tạo. Bốn tab thống kê chỉ đọc.
+- Mỗi tab giờ giảng có chức năng xuất Excel.
+- Nhập Excel lưu vào `data_import_batches` và `data_import_rows`; đã bổ sung xem trước tối đa 100 dòng. Bước ánh xạ cột và xác nhận ghi vào bảng nghiệp vụ chưa hoàn thiện; không tự động nhập dữ liệu chưa đối chiếu.
+- Edge Function `ai-coordinator` đang ACTIVE, version 4, yêu cầu JWT. Chế độ dashboard mới chỉ gửi số liệu tổng hợp ẩn danh đến Gemini 3.8 Flash; có câu trả lời dự phòng nếu Gemini lỗi/quota/timeout.
+- GEMINI_API_KEY được cấu hình trong Supabase Secrets theo xác nhận trước đó; không nằm trong frontend hoặc repository.
+
+## Dữ liệu chưa được nạp vào bảng nghiệp vụ
+
+- Các bảng `students`, `classes`, `teachers`, `teaching_schedules`, `training_programs` hiện chưa có dữ liệu nghiệp vụ.
+- File học sinh mẫu 112 người có tên đơn vị nguồn khác tên trường đang cấu hình; cần xác nhận nguồn trước khi nhập.
+- File thời khóa biểu mẫu có 173 dòng lịch, nhưng có dòng giáo viên chưa nhận diện và nhiều dòng thiếu thông tin tiết/giờ; chưa đủ điều kiện phát hành lịch vận hành tự động.
+- Chưa xác minh được mẫu Excel chính thức cuối cùng của hồ sơ giáo viên và chương trình đào tạo trong lần cập nhật này.
+
+## Việc còn lại trước nghiệm thu vận hành
+
+1. Cung cấp/xác nhận đúng ba mẫu Excel chính thức (giáo viên, TKB, chương trình đào tạo) và hoàn thiện ánh xạ cột, khóa ngoại, kiểm tra trùng, duyệt và nhập dữ liệu.
+2. Bổ sung giờ chuẩn giáo viên từ văn bản/file có thẩm quyền; không dùng giá trị mặc định.
+3. Hoàn thiện quy trình tạo/duyệt `teaching_records` từ TKB và kiểm thử đối chiếu giờ kế hoạch – giờ xác nhận.
+4. Kiểm thử đăng nhập, RLS, CRUD, nhập/xuất Excel và AI theo từng vai trò trên dữ liệu đã được trường xác nhận.
+5. Bật Leaked Password Protection tại Supabase Auth → Security and Protection. Security Advisor hiện còn cảnh báo này.
+6. Kiểm thử xuất PDF và bổ sung DOCX nếu yêu cầu nghiệp vụ bắt buộc.
+7. Kiểm tra deployment production sau các commit mới. Trạng thái Vercel mới nhất chưa xác minh được qua công cụ quản trị trong lần cập nhật này; không đánh dấu READY nếu chưa có xác nhận.
+8. Xác định yêu cầu chuyên cần nếu nhà trường muốn báo cáo tỷ lệ chuyên cần; hiện chưa có bảng chuyên cần riêng.
 
 Không nhập dữ liệu giả và không đánh dấu các hạng mục trên là hoàn tất khi chưa kiểm thử thực tế.
-\n\nMigration bổ sung mới nhất trên Supabase: `complete_foreign_key_indexes`, `tighten_teacher_class_scope`.\n
