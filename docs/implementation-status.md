@@ -117,4 +117,4 @@ Kết quả truy vấn chỉ đọc trực tiếp ngày 08/12/2026:
 - Không có dữ liệu nghiệp vụ nào bị thêm, sửa hoặc xóa.
 - Không thay đổi schema, policy RLS, Auth, Edge Function hoặc Environment Variables.
 - Không triển khai Production trong lần cập nhật này.
-- Chưa chạy được build cục bộ trong phiên này vì môi trường thực thi không truy cập được `github.com`; deployment READY ở trên là trạng thái Vercel của commit đã nêu, không thay thế cho kiểm thử mã nguồn mới.
+- Không chạy được build cục bộ trong phiên này vì môi trường thực thi không truy cập được `github.com`. Tuy nhiên, Vercel Preview của nhánh cập nhật tài liệu đã chạy `tsc -b && vite build` và đạt READY. Build ghi nhận 1 lỗ hổng npm mức High và cảnh báo hai bundle JS khoảng 499.54 kB và 504.58 kB vượt ngưỡng 500 kB; cần truy nguyên dependency bằng `npm audit` và tối ưu chia bundle trước nghiệm thu.
